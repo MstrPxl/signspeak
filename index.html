@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>SignSpeak – Arabic Sign Language</title>
+
+  <!-- Mobile responsive -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font (Inter) + safe system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- You will replace this with the real layout in "Basic layout + modes" -->
+  <header>
+    <h1>SignSpeak – ArSL Live Translation</h1>
+  </header>
+
+  <main id="app-root">
+  <!-- CAPTURING LINE MODE -->
+  <section id="capturing-section">
+    <h2>Capturing Line</h2>
+
+    <div class="layout-row">
+      <!-- Left: camera & overlay -->
+      <div class="layout-col video-col">
+        <div class="video-wrapper">
+          <video id="camera" playsinline autoplay muted></video>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div class="camera-status" id="camera-status">
+          Camera: <span id="camera-status-text">Off</span>
+        </div>
+      </div>
+
+  <!-- Right: text + controls -->
+  <div class="layout-col text-col" id="capturing-right-panel">
+
+    <!-- Always-visible: Current Sign + timer -->
+    <div class="panel" id="sign-panel">
+      <h3>Current Sign</h3>
+      <div id="sign-confirmation" class="sign-confirmation">
+        <div id="sign-letter" class="sign-letter">—</div>
+        <svg class="sign-circle" viewBox="0 0 100 100">
+          <circle class="sign-circle-bg" cx="50" cy="50" r="40" />
+          <circle id="sign-circle" class="sign-circle-fg" cx="50" cy="50" r="40" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Everything below can be hidden when editing a word -->
+    <div id="capturing-right-controls">
+
+      <div class="panel">
+        <h3>Current Line</h3>
+        <div id="current-line" class="text-box"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Paragraph Preview</h3>
+        <div id="paragraph-preview" class="text-box small"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Controls</h3>
+
+        <div class="btn-row">
+          <button id="btn-start" class="btn">Start</button>
+          <button id="btn-stop" class="btn btn-secondary">Stop</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-backspace" class="btn">Backspace</button>
+          <button id="btn-space" class="btn">Space</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-confirm-line" class="btn btn-accent">
+            Confirm Line
+          </button>
+          <button id="btn-retake-line" class="btn btn-secondary">
+            Re-take Line
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-review-paragraph-anytime" class="btn btn-secondary">
+            Review Paragraph
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-tts-toggle" class="btn btn-ghost">
+            TTS: On
+          </button>
+        </div>
+
+        <div class="panel">
+          <h3>Sign Confirmation Time</h3>
+          <div class="slider-row">
+            <input id="hold-time-slider" type="range" min="1" max="5" step="0.5" value="3" />
+            <span id="hold-time-label">3.0 s</span>
+          </div>
+        </div>
+
+      </div> <!-- end #capturing-right-controls -->
+
+  </div>
+
+        <!-- After confirm line choice – as modal -->
+    <div id="after-line-overlay" class="modal-overlay hidden">
+      <div id="after-line-choice" class="panel choice-panel modal-panel">
+        <h3>Next Step</h3>
+        <p>What would you like to do next?</p>
+        <div class="btn-row">
+          <button id="btn-review-paragraph" class="btn btn-accent">
+            Review Paragraph
+          </button>
+          <button id="btn-new-line" class="btn btn-secondary">
+            Make New Line
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- PARAGRAPH REVIEW MODE -->
+  <section id="paragraph-review-section">
+    <h2>Paragraph Review</h2>
+
+    <div class="panel">
+      <div id="paragraph-review" class="text-box"></div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-prev-line" class="btn btn-secondary">Previous Line</button>
+      <button id="btn-next-line" class="btn btn-secondary">Next Line</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-edit-line" class="btn btn-accent">Edit Line</button>
+      <button id="btn-make-new-line-from-review" class="btn">
+        Make New Line
+      </button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-delete-line" class="btn btn-secondary">Delete Line</button>
+    </div>
+
+
+    <div class="btn-row">
+      <button id="btn-confirm-paragraph" class="btn btn-accent">
+        Confirm Paragraph
+      </button>
+    </div>
+
+    <div class="panel">
+      <h3>Final Paragraph</h3>
+      <textarea id="final-paragraph" class="text-area" rows="5" readonly></textarea>
+    </div>
+  </section>
+
+  <!-- EDIT LINE MODE -->
+  <section id="edit-line-section">
+    <h2>Edit Line</h2>
+
+    <div class="panel">
+      <h3>Line Words</h3>
+      <div id="edit-line" class="text-box"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Editing Controls</h3>
+
+      <div class="btn-row">
+        <button id="btn-next-word" class="btn btn-secondary">Next Word</button>
+        <button id="btn-prev-word" class="btn btn-secondary">Previous Word</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-edit-word" class="btn btn-accent">
+          Edit Word (re-sign)
+        </button>
+        <button id="btn-edit-cancel" class="btn btn-secondary">
+          Cancel
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-confirm-word" class="btn btn-accent">
+          Confirm Word
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-insert-word-after" class="btn btn-secondary">
+          Enter a new word
+        </button>
+        <button id="btn-insert-word-begin" class="btn btn-secondary">
+          Enter a word in the beginning
+        </button>
+      </div>
+
+
+      <div class="btn-row">
+        <button id="btn-edit-backspace" class="btn">
+          Backspace (letters)
+        </button>
+        <button id="btn-edit-space" class="btn">
+          Clear (new word)
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-edit-confirm-line" class="btn btn-accent">
+          Confirm Line
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+  <!-- TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
+
+  <!-- MediaPipe Hands + helpers (classic JS API) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+  <!-- Your app logic -->
+  <script src="app.js"></script>
+</body>
+</html>
